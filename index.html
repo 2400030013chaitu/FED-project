@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Navigation Bar (Hidden on Login) -->
+        <nav id="navbar" class="hidden">
+            <div class="logo">EduAnalytics</div>
+            <div class="nav-links">
+                <span id="user-greeting"></span>
+                <button id="logout-btn" class="btn-secondary">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Views -->
+        <main>
+            <!-- Login View -->
+            <section id="login-view" class="view active">
+                <div class="login-container">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to access your dashboard</p>
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" placeholder="Enter your ID" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="role">I am a...</label>
+                            <select id="role">
+                                <option value="student">Student</option>
+                                <option value="teacher">Teacher</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Login</button>
+                    </form>
+                    <p class="hint">Teacher: admin / admin123 <br> Student: student1 / student123</p>
+                </div>
+            </section>
+
+            <!-- Teacher Dashboard -->
+            <section id="teacher-view" class="view hidden">
+                <div class="dashboard-header">
+                    <h2>Teacher Dashboard</h2>
+                    <button id="add-student-btn" class="btn-primary">+ Add Student</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <p id="total-students">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Class Average</h3>
+                        <p id="class-average">0%</p>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="card">
+                        <h3>Student Performance</h3>
+                        <canvas id="class-performance-chart"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>Student List</h3>
+                        <div class="table-container">
+                            <table id="students-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Average</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add/Edit Student Modal -->
+                <div id="student-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <span class="close-modal">&times;</span>
+                        <h3 id="modal-title">Add Student</h3>
+                        <form id="student-form">
+                            <input type="hidden" id="edit-student-id">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" id="student-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Math Grade</label>
+                                <input type="number" id="grade-math" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Science Grade</label>
+                                <input type="number" id="grade-science" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>English Grade</label>
+                                <input type="number" id="grade-english" min="0" max="100" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Save</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Dashboard -->
+            <section id="student-view" class="view hidden">
+                <div class="student-container">
+                    <!-- Sidebar Navigation -->
+                    <aside class="sidebar">
+                        <div class="sidebar-header">
+                            <span class="sidebar-icon">👨‍🎓</span>
+                            <h3>Student Portal</h3>
+                        </div>
+                        <nav class="sidebar-nav">
+                            <button class="nav-item active" data-view="dashboard">
+                                <span class="nav-icon">⊙</span>
+                                Dashboard
+                            </button>
+                            <button class="nav-item" data-view="courses">
+                                <span class="nav-icon">📚</span>
+                                Courses
+                            </button>
+                            <button class="nav-item" data-view="profile" onclick="StudentDashboard.showProfileView()">
+                                <span class="nav-icon">👤</span>
+                                Profile
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <!-- Main Content Area -->
+                    <main class="student-main">
+                        <div class="student-header">
+                            <div>
+                                <h1>Welcome, <span id="student-greeting-name"></span>!</h1>
+                            </div>
+                            <button id="student-logout-btn" class="btn-primary">Logout</button>
+                        </div>
+
+                        <!-- Dashboard View -->
+                        <div id="dashboard-view" class="student-view-content">
+                            <div class="stats-grid-large">
+                                <div class="stat-card-large">
+                                    <div class="stat-icon">🎓</div>
+                                    <div class="stat-content">
+                                        <h3>Overall Grade</h3>
+                                        <p id="overall-grade-display">A-</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card-large">
+                                    <div class="stat-icon">✓</div>
+                                    <div class="stat-content">
+                                        <h3>Attendance</h3>
+                                        <p id="attendance-display">95%</p>
+                                    </div>
+                                </div>
+                                <div class="stat-card-large">
+                                    <div class="stat-icon">⭐</div>
+                                    <div class="stat-content">
+                                        <h3>GPA</h3>
+                                        <p id="gpa-display">3.8</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Subject Grades Overview -->
+                            <div class="content-section">
+                                <div class="section-card">
+                                    <h2>Subject Grades Overview</h2>
+                                    <div id="subject-grades-container" class="subject-grades">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+
+                                <!-- Recommendations -->
+                                <div class="section-card">
+                                    <h2>💡 Recommendations</h2>
+                                    <ul id="recommendations-list-student" class="recommendations-list">
+                                        <!-- Populated by JS -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profile View -->
+                        <div id="profile-view" class="student-view-content hidden">
+                            <div class="profile-card-large">
+                                <h2>My Profile</h2>
+                                <div class="profile-details">
+                                    <div class="profile-row">
+                                        <label>Student ID</label>
+                                        <span id="profile-student-id"></span>
+                                    </div>
+                                    <div class="profile-row">
+                                        <label>Full Name</label>
+                                        <span id="profile-student-name"></span>
+                                    </div>
+                                    <div class="profile-row">
+                                        <label>Attendance</label>
+                                        <span id="profile-student-attendance"></span>
+                                    </div>
+                                    <div class="profile-row">
+                                        <label>Overall Average</label>
+                                        <span id="profile-overall-avg"></span>
+                                    </div>
+                                    <div class="profile-grades-grid">
+                                        <div class="profile-grade-card">
+                                            <span>Mathematics</span>
+                                            <p id="profile-math"></p>
+                                        </div>
+                                        <div class="profile-grade-card">
+                                            <span>Science</span>
+                                            <p id="profile-science"></p>
+                                        </div>
+                                        <div class="profile-grade-card">
+                                            <span>English</span>
+                                            <p id="profile-english"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Courses View (Placeholder) -->
+                        <div id="courses-view" class="student-view-content hidden">
+                            <div class="section-card">
+                                <h2>📚 My Courses</h2>
+                                <div id="courses-container" class="courses-grid">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Course Details Modal -->
+                        <div id="course-details-modal" class="modal hidden">
+                            <div class="modal-content course-details-modal">
+                                <span class="close-modal" onclick="StudentDashboard.closeCourseModal()">&times;</span>
+                                <h2 id="modal-course-name"></h2>
+                                <div class="modal-course-info">
+                                    <div class="info-row">
+                                        <label>Instructor:</label>
+                                        <span id="modal-instructor"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <label>Credits:</label>
+                                        <span id="modal-credits"></span>
+                                    </div>
+                                    <div class="info-row">
+                                        <label>Progress:</label>
+                                        <span id="modal-progress"></span>
+                                    </div>
+                                </div>
+
+                                <div class="tasks-section">
+                                    <h3>📋 Incomplete Tasks This Week</h3>
+                                    <div id="tasks-container" class="tasks-list">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+
+                                <div class="assignments-section">
+                                    <h3>📝 Upcoming Assignments</h3>
+                                    <div id="assignments-container" class="assignments-list">
+                                        <!-- Populated by JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/teacher.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

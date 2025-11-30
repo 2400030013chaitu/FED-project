@@ -1,0 +1,13 @@
+{
+  "name": "student-analytics",
+  "version": "1.0.0",
+  "description": "Student Performance Analytics Dashboard",
+  "main": "index.html",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "keywords": ["student", "analytics", "dashboard"],
+  "author": "",
+  "license": "ISC"
+}
